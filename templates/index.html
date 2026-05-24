@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cliper Gila</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            max-width: 1100px;
+            margin: 40px auto;
+            background: #111;
+            color: white;
+        }
+
+        h1{
+            color: cyan;
+            margin-bottom: 30px;
+        }
+
+        .main-box{
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        .left{
+            flex: 1;
+        }
+
+        .right{
+            width: 320px;
+        }
+
+        input, select{
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: none;
+            margin-top: 8px;
+            font-size: 15px;
+        }
+
+        button{
+            padding: 15px 24px;
+            border: none;
+            border-radius: 10px;
+            background: cyan;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        label{
+            font-weight: bold;
+        }
+
+        .checkbox{
+            margin-top: 20px;
+        }
+
+        .checkbox input{
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .preview-box{
+            background: #222;
+            padding: 20px;
+            border-radius: 18px;
+        }
+
+       .preview-video{
+    width:260px;
+    height:460px;
+    background:#ddd;
+    border-radius:20px;
+    margin:auto;
+    position:relative;
+    overflow:hidden;
+    transition:0.3s;
+}
+
+       .preview-headline{
+    position:absolute;
+    top:25px;
+    left:20px;
+    right:20px;
+    background:black;
+    color:white;
+    font-weight:bold;
+    text-align:center;
+    padding:10px;
+    border-radius:8px;
+    font-size:18px;
+    z-index:10;
+}
+
+        .preview-content{
+    position:absolute;
+    top:120px;
+    left:20px;
+    right:20px;
+    height:220px;
+    background:#777;
+    border-radius:12px;
+}
+
+        .preview-subtitle{
+    position:absolute;
+    bottom:40px;
+    left:20px;
+    right:20px;
+    background:black;
+    color:white;
+    text-align:center;
+    padding:10px;
+    border-radius:8px;
+    font-size:16px;
+}
+
+        .loading-box{
+            display:none;
+            margin-top:30px;
+            background:#222;
+            padding:25px;
+            border-radius:15px;
+            text-align:center;
+        }
+
+        .spinner{
+            width:60px;
+            height:60px;
+            border:6px solid #444;
+            border-top:6px solid cyan;
+            border-radius:50%;
+            margin:auto;
+            animation:spin 1s linear infinite;
+        }
+
+        @keyframes spin{
+            100%{
+                transform: rotate(360deg);
+            }
+        }
+
+        video{
+            width:320px;
+            border-radius:12px;
+            margin-top:10px;
+        }
+
+        .clip{
+            background:#222;
+            padding:20px;
+            border-radius:14px;
+            margin-top:25px;
+        }
+
+        .success-box{
+            background:#114411;
+            padding:15px;
+            border-radius:12px;
+            margin-top:20px;
+        }
+
+        .error{
+            background:#661111;
+            padding:15px;
+            border-radius:12px;
+            margin-top:20px;
+        }
+
+        a{
+            color: cyan;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Clip Semau Gw</h1>
+
+<form id="clipForm" action="/generate" method="post">
+
+<div class="main-box">
+
+    <div class="left">
+
+        <label>Link YouTube</label>
+        <input type="text" name="url" placeholder="Masukkan link YouTube" required>
+
+        <br><br>
+
+        <label>Template Clip</label>
+
+        <select name="template_style" id="template_style" required>
+            <option value="repurpose">True Vertical / Repurpose</option>
+            <option value="white_text">White Caption Style</option>
+            <option value="black_bar">Black Bar Viral</option>
+        </select>
+
+        <div class="checkbox">
+            <label>
+                <input type="checkbox" name="use_headline" checked>
+                Pakai Headline
+            </label>
+        </div>
+
+        <div class="checkbox">
+            <label>
+                <input type="checkbox" name="use_subtitle" checked>
+                Pakai Subtitle
+            </label>
+        </div>
+
+        <br>
+
+        <button type="submit">
+            Generate Clip
+        </button>
+
+    </div>
+
+    <div class="right">
+
+        <div class="preview-box">
+
+            <h3>Preview Template</h3>
+
+	           <div class="preview-video" id="previewVideo">
+
+	    		<div class="preview-headline" id="previewHeadline">
+	        		HEADLINE OTOMATIS VIDEO
+	    		</div>
+	
+	    		<div class="preview-content" id="previewContent"></div>
+
+	    		<div class="preview-subtitle" id="previewSubtitle">
+	        		subtitle otomatis dari video
+	    		</div>
+
+		   </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</form>
+
+<div class="loading-box" id="loadingBox">
+    <div class="spinner"></div>
+
+    <h3 id="statusText">
+        Memulai proses...
+    </h3>
+</div>
+
+{% if error %}
+<div class="error">
+    <b>Error:</b> {{ error }}
+</div>
+{% endif %}
+
+{% if clips %}
+
+<div class="success-box">
+    ✅ Auto clip selesai dibuat!
+</div>
+
+{% for clip in clips %}
+
+<div class="clip">
+
+    <h3>{{ clip.file }}</h3>
+
+    <p><b>Durasi:</b> {{ clip.duration }} detik</p>
+
+    <p><b>Score Viral:</b> {{ clip.score }}</p>
+
+    <video controls>
+        <source src="/clips/{{ clip.file }}" type="video/mp4">
+    </video>
+
+    <br><br>
+
+    <a href="/clips/{{ clip.file }}" download>
+        Download Clip
+    </a>
+
+</div>
+
+{% endfor %}
+{% endif %}
+
+<script>
+const form = document.getElementById("clipForm");
+const loadingBox = document.getElementById("loadingBox");
+const statusText = document.getElementById("statusText");
+
+form.addEventListener("submit", function(){
+    loadingBox.style.display = "block";
+
+    const steps = [
+        "📥 Download video...",
+        "🎵 Mengambil audio...",
+        "🧠 AI menganalisa video...",
+        "🔥 Mencari moment viral...",
+        "✂️ Membuat clip...",
+        "📝 Menambahkan subtitle...",
+        "🎬 Rendering final..."
+    ];
+
+    let index = 0;
+    statusText.innerText = steps[index];
+
+    setInterval(() => {
+        index++;
+        if(index < steps.length){
+            statusText.innerText = steps[index];
+        }
+    }, 4000);
+});
+
+const templateSelect = document.getElementById("template_style");
+const previewVideo = document.getElementById("previewVideo");
+const previewHeadline = document.getElementById("previewHeadline");
+const previewSubtitle = document.getElementById("previewSubtitle");
+const previewContent = document.getElementById("previewContent");
+
+function resetPreview(){
+    previewVideo.style.background = "#dddddd";
+
+    previewHeadline.style.display = "block";
+    previewHeadline.style.top = "25px";
+    previewHeadline.style.left = "20px";
+    previewHeadline.style.right = "20px";
+    previewHeadline.style.bottom = "auto";
+    previewHeadline.style.background = "black";
+    previewHeadline.style.color = "white";
+    previewHeadline.style.fontSize = "18px";
+    previewHeadline.style.borderRadius = "8px";
+    previewHeadline.style.padding = "10px";
+    previewHeadline.innerText = "HEADLINE VIRAL 😂";
+
+    previewContent.style.display = "block";
+    previewContent.style.top = "120px";
+    previewContent.style.left = "20px";
+    previewContent.style.right = "20px";
+    previewContent.style.height = "220px";
+    previewContent.style.background = "#777";
+    previewContent.style.borderRadius = "12px";
+
+    previewSubtitle.style.display = "block";
+    previewSubtitle.style.bottom = "40px";
+    previewSubtitle.style.left = "20px";
+    previewSubtitle.style.right = "20px";
+    previewSubtitle.style.background = "black";
+    previewSubtitle.style.color = "white";
+    previewSubtitle.style.fontSize = "16px";
+    previewSubtitle.style.borderRadius = "8px";
+    previewSubtitle.style.padding = "10px";
+    previewSubtitle.innerText = "subtitle otomatis akan muncul disini";
+}
+
+const templateSelect = document.getElementById("template_style");
+
+const previewVideo = document.getElementById("previewVideo");
+const previewHeadline = document.getElementById("previewHeadline");
+const previewSubtitle = document.getElementById("previewSubtitle");
+const previewContent = document.getElementById("previewContent");
+
+function resetPreview(){
+
+    previewVideo.style.background = "#dddddd";
+
+    previewHeadline.style.display = "block";
+    previewHeadline.style.top = "25px";
+    previewHeadline.style.left = "20px";
+    previewHeadline.style.right = "20px";
+    previewHeadline.style.bottom = "auto";
+    previewHeadline.style.background = "black";
+    previewHeadline.style.color = "white";
+    previewHeadline.style.fontSize = "18px";
+    previewHeadline.style.padding = "10px";
+    previewHeadline.style.borderRadius = "8px";
+    previewHeadline.innerText = "HEADLINE OTOMATIS VIDEO";
+
+    previewContent.style.display = "block";
+    previewContent.style.top = "120px";
+    previewContent.style.left = "20px";
+    previewContent.style.right = "20px";
+    previewContent.style.height = "220px";
+    previewContent.style.background = "#777";
+    previewContent.style.borderRadius = "12px";
+
+    previewSubtitle.style.display = "block";
+    previewSubtitle.style.bottom = "40px";
+    previewSubtitle.style.left = "20px";
+    previewSubtitle.style.right = "20px";
+    previewSubtitle.style.background = "black";
+    previewSubtitle.style.color = "white";
+    previewSubtitle.style.fontSize = "16px";
+    previewSubtitle.style.padding = "10px";
+    previewSubtitle.style.borderRadius = "8px";
+    previewSubtitle.innerText = "subtitle otomatis dari video";
+}
+
+function updatePreview(){
+
+    resetPreview();
+
+    const style = templateSelect.value;
+
+    // TEMPLATE 1
+    if(style === "repurpose"){
+
+        previewVideo.style.background = "#dddddd";
+
+        previewHeadline.style.background = "black";
+        previewHeadline.style.color = "white";
+        previewHeadline.style.top = "35px";
+
+        previewSubtitle.style.background = "black";
+        previewSubtitle.style.color = "white";
+    }
+
+    // TEMPLATE 2
+    if(style === "white_text"){
+
+        previewVideo.style.background = "white";
+
+        previewHeadline.style.background = "transparent";
+        previewHeadline.style.color = "black";
+        previewHeadline.style.fontSize = "22px";
+
+        previewSubtitle.style.background = "white";
+        previewSubtitle.style.color = "black";
+        previewSubtitle.style.border = "2px solid black";
+    }
+
+    // TEMPLATE 3
+    if(style === "black_bar"){
+
+        previewVideo.style.background = "#eeeeee";
+
+        previewHeadline.style.top = "180px";
+        previewHeadline.style.background = "black";
+        previewHeadline.style.color = "white";
+        previewHeadline.style.fontSize = "24px";
+
+        previewSubtitle.style.background = "black";
+        previewSubtitle.style.color = "white";
+
+    }
+
+}
+
+templateSelect.addEventListener("change", updatePreview);
+
+updatePreview();
+</script>
+</body>
+</html>
